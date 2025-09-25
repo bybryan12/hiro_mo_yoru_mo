@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Relógio estilizado</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0000000">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #1e1e1e;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #fff;
+    }
+
+    .card {
+      background: #2c2c2c;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      width: 300px;
+    }
+
+    #clock {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    #icon {
+      font-size: 3.5rem;
+      margin-bottom: 15px;
+      transition: opacity 0.5s ease;
+    }
+
+    #greeting {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #ffd700;
+    }
+
+    #message {
+      font-size: 1.1rem;
+      color: #f0e68c;
+      min-height: 2em;
+    }
+
+    #day {
+      font-size: 1.2rem;
+      margin-top: 15px;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="clock">--:--:--</div>
+    <div id="icon">☀️</div> <!-- Emoji aqui -->
+    <div id="greeting">Carregando...</div>
+    <div id="message">...</div>
+    <div id="day">Carregando data...</div>
+  </div>
+
+  <script>
+    (function () {
+      const elClock = document.getElementById('clock');
+      const elGreeting = document.getElementById('greeting');
+      const elMessage = document.getElementById('message');
+      const elIcon = document.getElementById('icon');
+      const elDay = document.getElementById('day');
+
+      let currentPeriod = '';
+      let currentMessageIndex = 0;
+      let messageInterval = null;
+
+      const messages = {
+        morning: [
+          "Aproveite o começo do dia!",
+          "Café e produtividade!",
+          "Que sua manhã seja leve e produtiva."
+        ],
+        afternoon: [
+          "Continue firme na sua jornada!",
+          "Hora de manter o foco!",
+          "Boa tarde cheia de energia!"
+        ],
+        night: [
+          "Relaxe, o dia está acabando.",
+          "Desacelere e respire.",
+          "Aproveite o descanso merecido."
+        ],
+        dawn: [
+          "Hora de descansar.",
+          "O silêncio reina agora.",
+          "A madrugada é calma e serena."
+        ]
+      };
+
+      const greetings = {
+        morning: "Bom dia! 🌞",
+        afternoon: "Boa tarde! 🌤",
+        night: "Boa noite! 🌙",
+        dawn: "Madrugada... 🌌"
+      };
+
+      // ✅ Emojis como ícones
+      const iconSun = "☀️";
+      const iconMoon = "🌗"; // ou 🌙
+
+      function getPeriod(hour) {
+        if (hour >= 6 && hour < 12) return 'morning';
+        else if (hour >= 12 && hour < 18) return 'afternoon';
+        else if (hour >= 18 && hour < 23) return 'night';
+        else return 'dawn';
+      }
+
+      function getFormattedDate() {
+        const now = new Date();
+        const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        return new Intl.DateTimeFormat('pt-BR', options).format(now);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const h = now.getHours();
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        elClock.textContent = String(h).padStart(2, '0') + ":" + m + ":" + s;
+
+        const newPeriod = getPeriod(h);
+        if (newPeriod !== currentPeriod) {
+          currentPeriod = newPeriod;
+          currentMessageIndex = 0;
+
+          // ✅ Define emoji do ícone
+          const newIcon = (currentPeriod === 'morning' || currentPeriod === 'afternoon') ? iconSun : iconMoon;
+          if (elIcon.textContent !== newIcon) {
+            elIcon.style.opacity = 0;
+            setTimeout(() => {
+              elIcon.textContent = newIcon;
+              elIcon.style.opacity = 1;
+            }, 300);
+          }
+
+          // Saudação principal
+          elGreeting.textContent = greetings[currentPeriod];
+
+          // Primeira mensagem complementar
+          elMessage.textContent = messages[currentPeriod][currentMessageIndex];
+
+          // Inicia a rotação
+          startMessageRotation(currentPeriod);
+        }
+
+        elDay.textContent = getFormattedDate();
+      }
+
+      function startMessageRotation(period) {
+        if (messageInterval) clearInterval(messageInterval);
+
+        messageInterval = setInterval(() => {
+          currentMessageIndex = (currentMessageIndex + 1) % messages[period].length;
+          elMessage.textContent = messages[period][currentMessageIndex];
+        }, 7000);
+      }
+
+      // Inicialização
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+    nagivador.serviceWorken.register("service-worker.js")
+      .the(()=> console.log ("service Worke registrado"))
+      .catch(err => console.log("erro no SW:",err));
+    }
+  </script>
+</body>
+</html>
+
